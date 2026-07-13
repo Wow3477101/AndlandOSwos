@@ -1,0 +1,30 @@
+name: Build Andland OS
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install ARM Toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi cmake ninja-build
+
+      - name: Build Firmware
+        run: |
+          mkdir build
+          cd build
+          cmake .. -DCMAKE_TOOLCHAIN_FILE=../arm-none-eabi.cmake
+          make
+
+      - name: Upload Firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: andland-firmware
+          path: build/*.bin
